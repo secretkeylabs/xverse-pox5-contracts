@@ -28,6 +28,7 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const NETWORK = "mainnet" as const;
+const AUTHORING_CLARITY_VERSION = 6;
 const DEFAULT_API_URL = "https://api.hiro.so";
 const POX5_CONTRACT = "SP000000000000000000002Q6VF78.pox-5";
 export const MAINNET_DEPLOYER_ADDRESS =
@@ -1007,6 +1008,55 @@ async function fetchTransactionStatus(
   };
 }
 
+async function fetchPublishedClarityVersion(
+  contractId: string,
+  apiUrl: string,
+  apiFetch: typeof fetch,
+): Promise<number | null> {
+  const response = await apiFetch(`${apiUrl}/extended/v1/contract/${contractId}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    fail(
+      `Could not fetch deployed contract ${contractId}: ${await responseError(response)}`,
+    );
+  }
+  const text = await response.text();
+  let value: unknown;
+  try {
+    value = JSON.parse(text) as unknown;
+  } catch {
+    fail(`Contract response for ${contractId} was not JSON: ${text}`);
+  }
+  if (typeof value !== "object" || value === null) {
+    fail(`Contract response for ${contractId} was invalid.`);
+  }
+  const body = value as Record<string, unknown>;
+  if (typeof body.clarity_version !== "number") {
+    fail(`Contract response for ${contractId} has no clarity_version.`);
+  }
+  return body.clarity_version;
+}
+
+async function waitForPublishedClarityVersion(
+  contractId: string,
+  apiUrl: string,
+  apiFetch: typeof fetch,
+): Promise<number> {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    const clarityVersion = await fetchPublishedClarityVersion(
+      contractId,
+      apiUrl,
+      apiFetch,
+    );
+    if (clarityVersion !== null) return clarityVersion;
+    await sleep(2_000);
+  }
+  fail(`${contractId} confirmed but its contract metadata did not appear.`);
+}
+
 export function transactionStatusDisposition(
   status: string,
   canonical = true,
@@ -1038,9 +1088,22 @@ async function waitForSuccessfulConfirmation(
         status.details.canonical !== false,
       );
       if (disposition === "confirmed") {
+        let clarityVersion: number | undefined;
+        if (item.record.type === "contract-publish") {
+          clarityVersion = await waitForPublishedClarityVersion(
+            item.record.contractId,
+            apiUrl,
+            apiFetch,
+          );
+          if (clarityVersion < AUTHORING_CLARITY_VERSION) {
+            fail(
+              `${item.record.contractId} deployed with Clarity ${clarityVersion}, below the authoring version ${AUTHORING_CLARITY_VERSION}.`,
+            );
+          }
+        }
         item.record.broadcast = {
           status: "confirmed",
-          response: { transactionStatus: status.details },
+          response: { transactionStatus: status.details, clarityVersion },
         };
         saveDeployment(path, deployment);
         console.log(
@@ -1048,7 +1111,7 @@ async function waitForSuccessfulConfirmation(
             status.details.blockHeight === undefined
               ? ""
               : ` at block ${status.details.blockHeight}`
-          }.`,
+          }${clarityVersion === undefined ? "" : ` with Clarity ${clarityVersion}`}.`,
         );
         return;
       }
