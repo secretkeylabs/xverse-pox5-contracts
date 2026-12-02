@@ -3,6 +3,7 @@ import {
   DEFAULT_SIGNER_MANAGERS,
   LANES,
   MAINNET_DEPLOYER_ADDRESS,
+  assertAuthoringClarityVersion,
   assertMainnetDeployerAddress,
   captureBroadcastHttpResponse,
   parseFeeUstx,
@@ -154,5 +155,19 @@ describe("deployment script inputs", () => {
       "wait-start-3",
       "wait-end-3",
     ]);
+  });
+});
+
+describe("published Clarity version", () => {
+  it("rejects a version below the source authoring version", () => {
+    expect(() => assertAuthoringClarityVersion("contract", 5)).toThrow(
+      /below the authoring version 6/,
+    );
+  });
+
+  it.each([6, 7])("accepts Clarity %i or newer", (version) => {
+    expect(() =>
+      assertAuthoringClarityVersion("contract", version),
+    ).not.toThrow();
   });
 });

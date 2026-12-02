@@ -1057,6 +1057,17 @@ async function waitForPublishedClarityVersion(
   fail(`${contractId} confirmed but its contract metadata did not appear.`);
 }
 
+export function assertAuthoringClarityVersion(
+  contractId: string,
+  clarityVersion: number,
+): void {
+  if (clarityVersion < AUTHORING_CLARITY_VERSION) {
+    fail(
+      `${contractId} deployed with Clarity ${clarityVersion}, below the authoring version ${AUTHORING_CLARITY_VERSION}.`,
+    );
+  }
+}
+
 export function transactionStatusDisposition(
   status: string,
   canonical = true,
@@ -1095,10 +1106,19 @@ async function waitForSuccessfulConfirmation(
             apiUrl,
             apiFetch,
           );
-          if (clarityVersion < AUTHORING_CLARITY_VERSION) {
-            fail(
-              `${item.record.contractId} deployed with Clarity ${clarityVersion}, below the authoring version ${AUTHORING_CLARITY_VERSION}.`,
-            );
+          try {
+            assertAuthoringClarityVersion(item.record.contractId, clarityVersion);
+          } catch (error) {
+            item.record.broadcast = {
+              status: "failed",
+              response: {
+                transactionStatus: status.details,
+                clarityVersion,
+              },
+            };
+            deployment.broadcast.status = "failed";
+            saveDeployment(path, deployment);
+            throw error;
           }
         }
         item.record.broadcast = {
@@ -1274,12 +1294,43 @@ async function resumeSavedDeployment(
           );
         }
         if (disposition === "confirmed") {
+          let clarityVersion: number | undefined;
+          if (item.record.type === "contract-publish") {
+            clarityVersion = await waitForPublishedClarityVersion(
+              item.record.contractId,
+              apiUrl,
+              apiFetch,
+            );
+            try {
+              assertAuthoringClarityVersion(
+                item.record.contractId,
+                clarityVersion,
+              );
+            } catch (error) {
+              item.record.broadcast = {
+                status: "failed",
+                response: {
+                  transactionStatus: status.details,
+                  clarityVersion,
+                },
+              };
+              deployment.broadcast.status = "failed";
+              saveDeployment(cli.resumePath, deployment);
+              throw error;
+            }
+          }
           item.record.broadcast = {
             status: "confirmed",
-            response: { transactionStatus: status.details },
+            response: { transactionStatus: status.details, clarityVersion },
           };
           saveDeployment(cli.resumePath, deployment);
-          console.log(`Transaction ${item.record.order}/18 already confirmed; skipping.`);
+          console.log(
+            `Transaction ${item.record.order}/18 already confirmed${
+              clarityVersion === undefined
+                ? ""
+                : ` with Clarity ${clarityVersion}`
+            }; skipping.`,
+          );
         } else {
           console.log(`Transaction ${item.record.order}/18 is pending; waiting.`);
         }
