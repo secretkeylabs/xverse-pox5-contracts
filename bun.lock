@@ -7,7 +7,7 @@
       "dependencies": {
         "@inquirer/prompts": "^8.7.0",
         "@stacks/clarinet-sdk": "^3.9.0",
-        "@stacks/transactions": "^7.2.0",
+        "@stacks/transactions": "^7.8.0",
         "@types/node": "^24.4.0",
         "chokidar-cli": "^3.0.0",
         "vitest": "^4.1.8",
@@ -95,11 +95,11 @@
 
     "@stacks/clarinet-sdk-wasm": ["@stacks/clarinet-sdk-wasm@3.23.1", "", {}, "sha512-XWTKhSdMEM1QsnjQpsU3+zEiwjaGhY/rUf0hCW9cGdxBy+rImxyUacxr6Flq1XdVwZJSO0oidC5wxx4gDGjt0A=="],
 
-    "@stacks/common": ["@stacks/common@7.6.0", "", {}, "sha512-VUW8WDmZP4wXUNWVvpFerV+7LQ0PqIn8YOs8AjSUMA7ZOXIRLxJHoKxjfiHzJqazy7KlyryPW4kSNBCr7tLqhQ=="],
+    "@stacks/common": ["@stacks/common@7.8.0", "", {}, "sha512-gr3f3Ul0rdPIHk7HSBbcGlNWPoXcoiU0vvQjBT3mOX+GEeKyL+9JGNfAiqKMtpwcPO0QQa0sktHv3WcY1k78aA=="],
 
-    "@stacks/network": ["@stacks/network@7.6.0", "", { "dependencies": { "@stacks/common": "^7.6.0", "cross-fetch": "^3.1.5" } }, "sha512-Blm85nsEbvJoFIFaDp0QE9WMC0Hf+o3Yb0oIDwWu3PPgpVSdndb/bJQUeT6eJTs0ibS26A2E/5d5L0fb4Ff/lA=="],
+    "@stacks/network": ["@stacks/network@7.8.0", "", { "dependencies": { "@stacks/common": "^7.8.0" } }, "sha512-LmU7pB4eYbe3HRNNhrFZqhyJ8Px805LyRz4OsYG53o1Cp4k6E/N6HHdfejCU9xNLhIRfSXg7lK7PPA3ralFOeQ=="],
 
-    "@stacks/transactions": ["@stacks/transactions@7.6.0", "", { "dependencies": { "@noble/hashes": "1.1.5", "@noble/secp256k1": "1.7.1", "@stacks/common": "^7.6.0", "@stacks/network": "^7.6.0", "c32check": "^2.0.0", "lodash.clonedeep": "^4.5.0" } }, "sha512-s7F7eJtQVnZoB79j8pY9SLKhlvvdYZZD1NSDRWrFjzSJTDmxptL8c50S563WFja6KOhFOgg1jd+p0XWTxFAVyA=="],
+    "@stacks/transactions": ["@stacks/transactions@7.8.0", "", { "dependencies": { "@noble/hashes": "1.1.5", "@noble/secp256k1": "1.7.1", "@stacks/common": "^7.8.0", "@stacks/network": "^7.8.0", "c32check": "^2.0.0" } }, "sha512-joomXgm+P7xgJ4OjUt1I4MnZNbljYK9T2P7mdOzYT7Pyr4WsYrPwril143UYr0981BY+gm9L/n7JN2QfPDwiqA=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
@@ -348,6 +348,10 @@
     "chokidar-cli/yargs": ["yargs@13.3.2", "", { "dependencies": { "cliui": "^5.0.0", "find-up": "^3.0.0", "get-caller-file": "^2.0.1", "require-directory": "^2.1.1", "require-main-filename": "^2.0.0", "set-blocking": "^2.0.0", "string-width": "^3.0.0", "which-module": "^2.0.0", "y18n": "^4.0.0", "yargs-parser": "^13.1.2" } }, "sha512-AX3Zw5iPruN5ie6xGRIDgqkT+ZhnRlZMLMHAs8tg7nRruy2Nb+i5o9bwghAogtM08q1dpr2LVoS8KSTMYpWXUw=="],
 
     "readdirp/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
+
+    "@stacks/clarinet-sdk/@stacks/transactions/@stacks/common": ["@stacks/common@7.6.0", "", {}, "sha512-VUW8WDmZP4wXUNWVvpFerV+7LQ0PqIn8YOs8AjSUMA7ZOXIRLxJHoKxjfiHzJqazy7KlyryPW4kSNBCr7tLqhQ=="],
+
+    "@stacks/clarinet-sdk/@stacks/transactions/@stacks/network": ["@stacks/network@7.6.0", "", { "dependencies": { "@stacks/common": "^7.6.0", "cross-fetch": "^3.1.5" } }, "sha512-Blm85nsEbvJoFIFaDp0QE9WMC0Hf+o3Yb0oIDwWu3PPgpVSdndb/bJQUeT6eJTs0ibS26A2E/5d5L0fb4Ff/lA=="],
 
     "chokidar-cli/yargs/cliui": ["cliui@5.0.0", "", { "dependencies": { "string-width": "^3.1.0", "strip-ansi": "^5.2.0", "wrap-ansi": "^5.1.0" } }, "sha512-PYeGSEmmHM6zvoef2w8TPzlrnNpXIjTipYK780YswmIP9vjxmd6Y2a3CB2Ks6/AU8NHjZugXvo8w3oWM2qnwXA=="],
 

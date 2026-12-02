@@ -13,7 +13,6 @@ import { fileURLToPath } from "node:url";
 import {
   Cl,
   ClarityType,
-  ClarityVersion,
   PostConditionMode,
   broadcastTransaction,
   deserializeTransaction,
@@ -688,7 +687,6 @@ async function buildTransaction(
       ...common,
       contractName: operation.contractName,
       codeBody: source,
-      clarityVersion: ClarityVersion.Clarity6,
     });
   }
 
